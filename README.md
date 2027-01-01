@@ -1,5 +1,11 @@
 # pkgwatch
 
+<!-- visual:start -->
+<p align="center">
+  <img src="assets/readme/card.svg" alt="pkgwatch: Installed software inventory, winget update check and silent install/uninstall wrapper" width="100%">
+</p>
+<!-- visual:end -->
+
 `pkgwatch` is a standalone, native 64-bit Windows utility for scanning installed software, checking available package updates via `winget`, exporting software inventories, managing custom catalogs, and wrapping silent install/uninstall workflows.
 
 It ships as two native executables:
