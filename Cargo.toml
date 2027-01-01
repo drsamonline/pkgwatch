@@ -1,0 +1,39 @@
+[package]
+name = "pkgwatch"
+version = "1.0.0"
+edition = "2021"
+description = "Windows installed software inventory, update checker, and silent package manager"
+license = "PolyForm-Noncommercial-1.0.0"
+
+[[bin]]
+name = "pkgwatch"
+path = "src/main.rs"
+
+[[bin]]
+name = "pkgwatch-gui"
+path = "src/gui.rs"
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+crc32fast = "1.5"
+
+[dependencies.windows-sys]
+version = "0.59"
+features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Registry",
+    "Win32_UI_Controls",
+    "Win32_UI_Controls_Dialogs",
+    "Win32_UI_WindowsAndMessaging",
+]
+
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"

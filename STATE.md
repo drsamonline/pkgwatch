@@ -1,0 +1,21 @@
+# pkgwatch Project State
+
+- **Version**: `1.0.0`
+- **Location**: `G:\WORK2\rebuild\pkgwatch`
+- **Status**: Complete and verified
+- **Binaries**:
+  - `target\release\pkgwatch.exe` (`436736` bytes)
+  - `target\release\pkgwatch-gui.exe` (`388096` bytes, `#![windows_subsystem = "windows"]`)
+- **Modules**: `src/lib.rs`, `src/core.rs`, `src/platform.rs`, `src/state.rs`, `src/main.rs`, `src/gui.rs`
+- **Verification Summary**:
+  - `cargo test`: 11 passed, 0 failed
+  - `cargo clippy --all-targets --release -- -D warnings`: 0 warnings
+  - `cargo build --release`: 0 warnings
+  - `--version` = `pkgwatch 1.0.0`; `--check` OK (54 packages, winget available)
+  - `--selftest`: PASS (6 checks, 54 registry entries) including `catalog_custom_arch_shutdown`
+  - Manual checks: `catalog-import`, merged `catalog`, `catalog-export csv`, `catalog-remove` (removes custom entry; second removal reports it was not custom), invalid catalog ID rejected (`bad id` -> exit 1), `install --arch x64 --dry-run`, `download --arch x86 --dry-run`, `update --shutdown --dry-run`
+  - `PKGWATCH_TEST_MODE=1 GUI_TEST_MODE=1 pkgwatch-gui.exe`: exit 0; APPDATA folder absent under a fresh temp APPDATA
+  - GUI visual test on an isolated temp APPDATA: Scan Installed listed 54 packages; Catalog showed 30 built-in apps. Fixed ghosted text in the read-only results box (old text stayed under new text after switching scan -> catalog): `WM_CTLCOLORSTATIC` now uses an opaque `CLR_SURFACE` background for the output edit. Busy pill text changed from `UPDATING` to `WORKING` (scan/catalog are not updates).
+  - Clean-room scan: 0 hits
+- **Review & Enhancement Pass**: Catalog import now rejects invalid IDs instead of silently rewriting them; added `catalog-remove <id>` and `AppState::remove_catalog`; selftest covers both.
+- **Limits**: `--shutdown` was only exercised with `--dry-run`; no real shutdown was triggered. GUI was visually tested for startup, Scan Installed and Catalog only; install/update/uninstall/export/schedule/auto-setup actions were not run. A `%APPDATA%\pkgwatch` folder created by earlier non-test `catalog-import` checks was removed.
