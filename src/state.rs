@@ -128,53 +128,33 @@ impl AppState {
 }
 
 pub fn is_test_mode() -> bool {
-    std::env::var("PKGWATCH_TEST_MODE").ok().as_deref() == Some("1")
-        || std::env::var("GUI_TEST_MODE").ok().as_deref() == Some("1")
+    winstate::is_test_mode("PKGWATCH")
 }
 
 pub fn state_file_path() -> Result<PathBuf, String> {
-    let appdata = std::env::var("APPDATA")
-        .map_err(|_| "APPDATA environment variable is not set.".to_string())?;
-    Ok(PathBuf::from(appdata).join("pkgwatch").join("state.json"))
+    winstate::state_path("pkgwatch")
+        .ok_or_else(|| "APPDATA environment variable is not set.".to_string())
 }
 
 pub fn load_state_from_path(path: &Path, allow_rename_bad: bool) -> AppState {
-    let Ok(raw) = fs::read_to_string(path) else {
-        return AppState::default();
-    };
-
-    match serde_json::from_str::<AppState>(&raw) {
-        Ok(mut state) => {
+    if allow_rename_bad {
+        let mut state: AppState = winstate::load(path);
+        state.sanitize();
+        return state;
+    }
+    match fs::read_to_string(path).ok().and_then(|raw| serde_json::from_str::<AppState>(&raw).ok()) {
+        Some(mut state) => {
             state.sanitize();
             state
         }
-        Err(_) => {
-            if allow_rename_bad {
-                let mut bad_path = path.to_path_buf();
-                bad_path.set_extension("json.bad");
-                let _ = fs::rename(path, bad_path);
-            }
-            AppState::default()
-        }
+        None => AppState::default(),
     }
 }
 
 pub fn save_state_to_path(path: &Path, state: &AppState) -> Result<(), String> {
-    let mut sanitized = state.clone();
-    sanitized.sanitize();
-
-    if let Some(parent) = path.parent() {
-        fs::create_dir_all(parent)
-            .map_err(|e| format!("Failed to create state directory: {e}"))?;
-    }
-
-    let tmp_path = path.with_extension("json.tmp");
-    let json = serde_json::to_string_pretty(&sanitized)
-        .map_err(|e| format!("Failed to serialize state: {e}"))?;
-
-    fs::write(&tmp_path, json).map_err(|e| format!("Failed to write temp state file: {e}"))?;
-    fs::rename(&tmp_path, path).map_err(|e| format!("Failed to commit state file: {e}"))?;
-    Ok(())
+    let mut clean = state.clone();
+    clean.sanitize();
+    winstate::save(path, &clean)
 }
 
 pub fn load_state() -> AppState {
