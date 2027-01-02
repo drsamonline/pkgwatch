@@ -6,6 +6,8 @@
 </p>
 <!-- visual:end -->
 
+[![licence](https://img.shields.io/badge/licence-PolyForm%20Noncommercial%201.0.0-blue)](LICENSE) [![language](https://img.shields.io/badge/language-rust-orange)](#build) [![platform](https://img.shields.io/badge/platform-windows%2010%20%2F%2011%20%C2%B7%20linux-lightgrey)](#build)
+
 `pkgwatch` is a standalone, native 64-bit Windows utility for scanning installed software, checking available package updates via `winget`, exporting software inventories, managing custom catalogs, and wrapping silent install/uninstall workflows.
 
 It ships as two native executables:
@@ -52,3 +54,11 @@ cargo build --release
 ## License
 
 Licensed under the PolyForm Noncommercial License 1.0.0. See [LICENSE](LICENSE).
+
+---
+
+## Support
+
+**Sponsor:** [GitHub Sponsors](https://github.com/sponsors/drsamonline) · [Ko-fi](https://ko-fi.com/matneo) · [PayPal](https://paypal.me/drsohilmomin?locale.x=en_GB&country.x=IN) · [books](https://www.amazon.com/stores/author/B08ZT331LY/allbooks) · UPI `drsohilboi@ybl` — free, offline, no account
+
+Nothing is gated behind it: no accounts, no tracking.
